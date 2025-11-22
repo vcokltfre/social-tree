@@ -1,0 +1,9 @@
+database:
+  port: 5432
+  database: socialtree
+  user: socialtree
+  password: socialtree
+
+migrations:
+  schema_path: ./src/data/schema.sql
+  migrations_path: ./src/data/migrations
