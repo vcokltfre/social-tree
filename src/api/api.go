@@ -5,7 +5,9 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/sirupsen/logrus"
+	"github.com/vcokltfre/social-tree/src/api/auth"
 	"github.com/vcokltfre/social-tree/src/api/oauth2"
+	"github.com/vcokltfre/social-tree/src/api/users"
 	"github.com/vcokltfre/social-tree/src/data"
 )
 
@@ -24,6 +26,8 @@ func Start(bind string, db *data.DB) error {
 
 	e.GET("/api/oauth2/login", oauth2.Login(os.Getenv("OAUTH2_REDIRECT_URL")))
 	e.GET("/api/oauth2/callback", oauth2.Callback)
+
+	e.GET("/api/users/me", users.GetSelf, auth.Authenticated)
 
 	logrus.Info("Starting API server on ", bind)
 
