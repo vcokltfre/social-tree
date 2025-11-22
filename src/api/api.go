@@ -9,6 +9,7 @@ import (
 	"github.com/vcokltfre/social-tree/src/api/oauth2"
 	"github.com/vcokltfre/social-tree/src/api/users"
 	"github.com/vcokltfre/social-tree/src/data"
+	"github.com/vcokltfre/social-tree/src/ui"
 )
 
 func Start(bind string, db *data.DB) error {
@@ -23,6 +24,8 @@ func Start(bind string, db *data.DB) error {
 			return next(c)
 		}
 	})
+
+	e.Use(ui.ServeUI)
 
 	e.GET("/api/oauth2/login", oauth2.Login(os.Getenv("OAUTH2_REDIRECT_URL")))
 	e.GET("/api/oauth2/callback", oauth2.Callback)

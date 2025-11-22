@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+
+    <title>Social Tree</title>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <h1>Social Tree</h1>
+        <div class="fg"></div>
+        <div class="navuser">
+          <img src="" alt="" id="navUserAvatar" />
+          <span class="navusername" id="navUserName"></span>
+        </div>
+        <div class="navlogin hidden">
+          <a href="/api/oauth2/login">Login with Discord</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="page active" id="pageHome">Coming Soon</div>
+    </main>
+  </body>
+
+  <script>
+    function getAvatar(id, hash) {
+      return `https://cdn.discordapp.com/avatars/${id}/${hash}.png`;
+    }
+
+    async function setNavUser() {
+      let user = localStorage.getItem("user");
+      if (user) {
+        user = JSON.parse(user);
+        document.getElementById("navUserName").textContent = user.username;
+        document.getElementById("navUserAvatar").src = getAvatar(
+          user.id,
+          user.avatar_url
+        );
+      }
+
+      const response = await fetch("/api/users/me");
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem("user", JSON.stringify(data));
+        document.getElementById("navUserName").textContent = data.username;
+        document.getElementById("navUserAvatar").src = getAvatar(
+          data.id,
+          data.avatar_url
+        );
+      } else {
+        document.querySelector(".navuser").classList.add("hidden");
+        document.querySelector(".navlogin").classList.remove("hidden");
+        localStorage.removeItem("user");
+      }
+    }
+
+    function setPage(page) {
+      document.querySelectorAll(".page").forEach((el) => {
+        el.classList.remove("active");
+      });
+      document.getElementById("page" + page).classList.add("active");
+    }
+
+    const path = window.location.pathname;
+    if (path === "/") {
+      setPage("Home");
+    } else if (path === "/profile") {
+      setPage("Profile");
+    }
+
+    setNavUser();
+  </script>
+</html>
