@@ -15,6 +15,13 @@ func Start(bind string, db *data.DB) error {
 	e.HideBanner = true
 	e.HidePort = true
 
+	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c echo.Context) error {
+			c.Set("db", db)
+			return next(c)
+		}
+	})
+
 	e.GET("/api/oauth2/login", oauth2.Login(os.Getenv("OAUTH2_REDIRECT_URL")))
 	e.GET("/api/oauth2/callback", oauth2.Callback)
 
