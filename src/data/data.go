@@ -24,6 +24,10 @@ func Connect(uri string) (*DB, error) {
 		return nil, err
 	}
 
+	if err := pool.Ping(context.Background()); err != nil {
+		return nil, err
+	}
+
 	return &DB{
 		Queries: database.New(pool),
 		Conn:    pool,
