@@ -11,6 +11,18 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countPosts = `-- name: CountPosts :one
+SELECT COUNT(*)
+FROM Posts
+`
+
+func (q *Queries) CountPosts(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countPosts)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createPost = `-- name: CreatePost :exec
 INSERT INTO Posts (id, parent, author_id, content)
 VALUES ($1, $2, $3, $4)
@@ -30,6 +42,21 @@ func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) error {
 		arg.AuthorID,
 		arg.Content,
 	)
+	return err
+}
+
+const createRootPost = `-- name: CreateRootPost :exec
+INSERT INTO Posts (id, content)
+VALUES ($1, $2)
+`
+
+type CreateRootPostParams struct {
+	ID      int64
+	Content string
+}
+
+func (q *Queries) CreateRootPost(ctx context.Context, arg CreateRootPostParams) error {
+	_, err := q.db.Exec(ctx, createRootPost, arg.ID, arg.Content)
 	return err
 }
 
@@ -91,6 +118,25 @@ WHERE id = $1
 
 func (q *Queries) GetPostByID(ctx context.Context, id int64) (Post, error) {
 	row := q.db.QueryRow(ctx, getPostByID, id)
+	var i Post
+	err := row.Scan(
+		&i.ID,
+		&i.Parent,
+		&i.AuthorID,
+		&i.Content,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getRootPost = `-- name: GetRootPost :one
+SELECT id, parent, author_id, content, created_at
+FROM Posts
+WHERE parent IS NULL
+`
+
+func (q *Queries) GetRootPost(ctx context.Context) (Post, error) {
+	row := q.db.QueryRow(ctx, getRootPost)
 	var i Post
 	err := row.Scan(
 		&i.ID,

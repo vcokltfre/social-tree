@@ -17,3 +17,16 @@ FROM Posts
 WHERE parent = $1
 ORDER BY created_at ASC
 LIMIT $2 OFFSET $3;
+
+-- name: CountPosts :one
+SELECT COUNT(*)
+FROM Posts;
+
+-- name: CreateRootPost :exec
+INSERT INTO Posts (id, content)
+VALUES ($1, $2);
+
+-- name: GetRootPost :one
+SELECT *
+FROM Posts
+WHERE parent IS NULL;
